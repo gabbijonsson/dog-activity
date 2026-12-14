@@ -1,8 +1,7 @@
-import type { EntryStatus } from '#/lib/entries.ts'
 import { parseISO } from 'date-fns'
-
 import type { CalendarEventType } from '#/lib/calendar-events.ts'
 import type { CalendarEventWithCompetition } from '#/lib/dashboard-queries.ts'
+import type { EntryStatus } from '#/lib/entries.ts'
 import { cn } from '#/lib/utils.ts'
 
 export type CalendarEventVisualState = 'default' | 'stale' | 'past'

@@ -141,12 +141,12 @@ function SheetDescription({
 
 export {
 	Sheet,
-	SheetTrigger,
+	SheetBody,
 	SheetClose,
 	SheetContent,
-	SheetHeader,
-	SheetBody,
-	SheetFooter,
-	SheetTitle,
 	SheetDescription,
+	SheetFooter,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
 }

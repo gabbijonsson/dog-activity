@@ -37,8 +37,8 @@ import { activateOnKeyboard } from '#/lib/a11y.ts'
 import {
 	COMPETITION_STATUS_OPTIONS,
 	COMPETITION_TYPE_FILTER_OPTIONS,
-	SPORT_OPTIONS,
 	competitionTypeLabel,
+	SPORT_OPTIONS,
 } from '#/lib/competition-labels.ts'
 import {
 	type CompetitionListItem,
@@ -59,8 +59,8 @@ import { formatLogistik } from '#/lib/logistik.ts'
 import { profileDisplayName } from '#/lib/profile-queries.ts'
 import { queryKeys } from '#/lib/queryKeys.ts'
 import { sportLabel } from '#/lib/sports.ts'
-import { readMultiSelectFilter } from '#/lib/table-filters.ts'
 import { getBrowserSupabase } from '#/lib/supabase.ts'
+import { readMultiSelectFilter } from '#/lib/table-filters.ts'
 import { cn } from '#/lib/utils.ts'
 
 interface CompetitionsTableProps {

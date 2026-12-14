@@ -4,12 +4,12 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { CompetitionDetailDrawer } from '#/components/competitions/competition-detail-drawer.tsx'
-import { DogMeritsSummary } from '#/components/dogs/dog-merits-summary.tsx'
 import {
 	EmptyState,
 	ErrorState,
 	SectionSkeleton,
 } from '#/components/dashboard/dashboard-primitives.tsx'
+import { DogMeritsSummary } from '#/components/dogs/dog-merits-summary.tsx'
 import {
 	AlertDialog,
 	AlertDialogAction,

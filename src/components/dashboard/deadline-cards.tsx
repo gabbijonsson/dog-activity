@@ -20,11 +20,11 @@ import {
 } from '#/components/ui/card.tsx'
 import { competitionTypeLabel } from '#/lib/competition-labels.ts'
 import {
+	buildConfirmedUpcomingRows,
 	type Competition,
 	type CompetitionEntrySummary,
 	type ConfirmedUpcomingRow,
 	type DashboardCompetition,
-	buildConfirmedUpcomingRows,
 	fetchDashboardSummary,
 } from '#/lib/dashboard-queries.ts'
 import { formatShortDate, formatShortDateTime } from '#/lib/dates.ts'

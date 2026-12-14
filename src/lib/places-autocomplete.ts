@@ -57,7 +57,7 @@ export async function fetchPlaceSuggestions(
 	}
 
 	return (data.suggestions ?? [])
-		.map((suggestion) => {
+		.map((suggestion): PlaceSuggestion | null => {
 			const prediction = suggestion.placePrediction
 			if (!prediction) return null
 
