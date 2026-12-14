@@ -1,14 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import type { Column, FilterFn } from '@tanstack/react-table'
 import {
+	type Column,
 	type ColumnDef,
 	type ColumnFiltersState,
+	columnFilteringFeature,
+	createFilteredRowModel,
+	createSortedRowModel,
+	type FilterFn,
+	filterFn_includesString,
 	flexRender,
-	getCoreRowModel,
-	getFilteredRowModel,
-	getSortedRowModel,
+	globalFilteringFeature,
+	rowSortingFeature,
 	type SortingState,
-	useReactTable,
+	sortFn_alphanumeric,
+	sortFn_basic,
+	sortFn_datetime,
+	sortFn_text,
+	tableFeatures,
+	useTable,
 } from '@tanstack/react-table'
 import { ArrowUpDown, MapPin, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -76,6 +85,23 @@ const RESULTS_FILTER_OPTIONS: MultiSelectFilterOption[] = [
 	{ value: 'missing_results', label: 'Saknar resultat' },
 ]
 
+const features = tableFeatures({
+	columnFilteringFeature,
+	globalFilteringFeature,
+	rowSortingFeature,
+	filteredRowModel: createFilteredRowModel(),
+	sortedRowModel: createSortedRowModel(),
+	filterFns: { includesString: filterFn_includesString },
+	sortFns: {
+		alphanumeric: sortFn_alphanumeric,
+		basic: sortFn_basic,
+		datetime: sortFn_datetime,
+		text: sortFn_text,
+	},
+})
+
+type CompetitionColumnDef = ColumnDef<typeof features, CompetitionListItem>
+
 export function CompetitionsTable({
 	onCompetitionSelect,
 	onEdit,
@@ -140,8 +166,8 @@ export function CompetitionsTable({
 		setSorting([{ id: 'event_date', desc: activeTab === 'past' }])
 	}, [activeTab])
 
-	const columns = useMemo<ColumnDef<CompetitionListItem>[]>(() => {
-		const shared: ColumnDef<CompetitionListItem>[] = [
+	const columns = useMemo<CompetitionColumnDef[]>(() => {
+		const shared: CompetitionColumnDef[] = [
 			{
 				accessorKey: 'name',
 				header: ({ column }) => <SortHeader column={column} label="Namn" />,
@@ -190,7 +216,7 @@ export function CompetitionsTable({
 				),
 				cell: ({ row }) => formatCompetitionHandlers(row.original.entries),
 				filterFn: multiSelectFilterFn,
-				sortingFn: (rowA, rowB) =>
+				sortFn: (rowA, rowB) =>
 					formatCompetitionHandlers(rowA.original.entries).localeCompare(
 						formatCompetitionHandlers(rowB.original.entries),
 						'sv',
@@ -287,7 +313,8 @@ export function CompetitionsTable({
 		]
 	}, [activeTab, onDelete, onEdit])
 
-	const table = useReactTable({
+	const table = useTable({
+		features,
 		data: tabData,
 		columns,
 		state: { sorting, columnFilters, globalFilter },
@@ -295,9 +322,6 @@ export function CompetitionsTable({
 		onColumnFiltersChange: setColumnFilters,
 		onGlobalFilterChange: setGlobalFilter,
 		globalFilterFn: searchFilterFn,
-		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
-		getFilteredRowModel: getFilteredRowModel(),
 	})
 
 	const sportFilter = readMultiSelectFilter(
@@ -622,7 +646,7 @@ export function CompetitionsTable({
 											)
 										}
 									>
-										{row.getVisibleCells().map((cell) => (
+										{row.getAllCells().map((cell) => (
 											<TableCell key={cell.id}>
 												{flexRender(
 													cell.column.columnDef.cell,
@@ -707,7 +731,7 @@ function formatCompetitionHandlers(entries: CompetitionListItem['entries']) {
 	return names.length > 0 ? names.join(', ') : '—'
 }
 
-const multiSelectFilterFn: FilterFn<CompetitionListItem> = (
+const multiSelectFilterFn: FilterFn<typeof features, CompetitionListItem> = (
 	row,
 	columnId,
 	filterValue,
@@ -723,7 +747,7 @@ const multiSelectFilterFn: FilterFn<CompetitionListItem> = (
 	return selected.includes(String(cellValue))
 }
 
-const searchFilterFn: FilterFn<CompetitionListItem> = (
+const searchFilterFn: FilterFn<typeof features, CompetitionListItem> = (
 	row,
 	_columnId,
 	value,
@@ -739,7 +763,7 @@ function SortHeader({
 	column,
 	label,
 }: {
-	column: Column<CompetitionListItem, unknown>
+	column: Column<typeof features, CompetitionListItem, unknown>
 	label: string
 }) {
 	return (

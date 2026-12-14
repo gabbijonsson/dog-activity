@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import type { Column } from '@tanstack/react-table'
 import {
+	type Column,
 	type ColumnDef,
+	createSortedRowModel,
 	flexRender,
-	getCoreRowModel,
-	getSortedRowModel,
+	rowSortingFeature,
 	type SortingState,
-	useReactTable,
+	sortFn_alphanumeric,
+	sortFn_basic,
+	sortFn_datetime,
+	sortFn_text,
+	tableFeatures,
+	useTable,
 } from '@tanstack/react-table'
 import { ArrowUpDown, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
@@ -35,6 +40,19 @@ interface DogsTableProps {
 	onDogSelect: (dogId: string) => void
 }
 
+const features = tableFeatures({
+	rowSortingFeature,
+	sortedRowModel: createSortedRowModel(),
+	sortFns: {
+		alphanumeric: sortFn_alphanumeric,
+		basic: sortFn_basic,
+		datetime: sortFn_datetime,
+		text: sortFn_text,
+	},
+})
+
+type DogColumnDef = ColumnDef<typeof features, DogListItem>
+
 export function DogsTable({ onDogSelect }: DogsTableProps) {
 	const [sorting, setSorting] = useState<SortingState>([
 		{ id: 'name', desc: false },
@@ -53,7 +71,7 @@ export function DogsTable({ onDogSelect }: DogsTableProps) {
 		},
 	})
 
-	const columns = useMemo<ColumnDef<DogListItem>[]>(
+	const columns = useMemo<DogColumnDef[]>(
 		() => [
 			{
 				accessorKey: 'name',
@@ -76,7 +94,7 @@ export function DogsTable({ onDogSelect }: DogsTableProps) {
 					row.original.date_of_birth
 						? formatDisplayDate(row.original.date_of_birth)
 						: '—',
-				sortingFn: (rowA, rowB) => {
+				sortFn: (rowA, rowB) => {
 					const a = rowA.original.date_of_birth ?? ''
 					const b = rowB.original.date_of_birth ?? ''
 					return a.localeCompare(b)
@@ -93,13 +111,12 @@ export function DogsTable({ onDogSelect }: DogsTableProps) {
 		[],
 	)
 
-	const table = useReactTable({
+	const table = useTable({
+		features,
 		data: dogs,
 		columns,
 		state: { sorting },
 		onSortingChange: setSorting,
-		getCoreRowModel: getCoreRowModel(),
-		getSortedRowModel: getSortedRowModel(),
 	})
 
 	const sortedRows = table.getRowModel().rows
@@ -202,7 +219,7 @@ export function DogsTable({ onDogSelect }: DogsTableProps) {
 									activateOnKeyboard(event, () => onDogSelect(row.original.id))
 								}
 							>
-								{row.getVisibleCells().map((cell) => (
+								{row.getAllCells().map((cell) => (
 									<TableCell key={cell.id}>
 										{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									</TableCell>
@@ -220,7 +237,7 @@ function SortHeader({
 	column,
 	label,
 }: {
-	column: Column<DogListItem, unknown>
+	column: Column<typeof features, DogListItem, unknown>
 	label: string
 }) {
 	return (

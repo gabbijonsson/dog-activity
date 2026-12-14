@@ -11,7 +11,7 @@ import {
 	startOfYear,
 } from 'date-fns'
 import { CalendarPlus } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { AddToCalendarButton } from '#/components/calendar/add-to-calendar-button.tsx'
 import {
 	ErrorState,
@@ -173,43 +173,38 @@ export function MonthCalendar({
 			) : (
 				<Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
 					<PopoverAnchor asChild>
-						<div className="w-full">
-							<Calendar
-								month={visibleMonth}
-								onMonthChange={setVisibleMonth}
-								captionLayout="dropdown"
-								startMonth={startOfYear(addYears(new Date(), -1))}
-								endMonth={endOfYear(addYears(new Date(), 2))}
-								showOutsideDays
-								modifiers={{ hasEvents: daysWithEvents }}
-								onDayClick={(date) => {
-									setPopoverDay(date)
-									setPopoverOpen(true)
-								}}
-								className="w-full bg-transparent p-0 [--cell-size:1.35rem] sm:[--cell-size:1.5rem] md:[--cell-size:1.65rem]"
-								classNames={{
-									root: 'w-full',
-									months: 'relative w-full',
-									month: 'w-full gap-3',
-									month_caption: 'mb-1 h-auto px-0',
-									month_grid: 'w-full table-fixed border-collapse',
-									weekdays: 'border-b border-border/60',
-									weekday:
-										'pb-1.5 text-center text-[0.75rem] font-normal text-muted-foreground',
-									week: 'border-0',
-									day: 'h-14 p-px text-left align-top sm:h-16 md:h-[4.25rem]',
-									today: 'font-semibold',
-								}}
-								components={{
-									DayButton: (props) => (
-										<CalendarDayWithEvents
-											{...props}
-											eventsByDate={eventsByDate}
-										/>
-									),
-								}}
-							/>
-						</div>
+						<EventsByDateContext.Provider value={eventsByDate}>
+							<div className="w-full">
+								<Calendar
+									month={visibleMonth}
+									onMonthChange={setVisibleMonth}
+									captionLayout="dropdown"
+									startMonth={startOfYear(addYears(new Date(), -1))}
+									endMonth={endOfYear(addYears(new Date(), 2))}
+									showOutsideDays
+									modifiers={{ hasEvents: daysWithEvents }}
+									onDayClick={(date) => {
+										setPopoverDay(date)
+										setPopoverOpen(true)
+									}}
+									className="w-full bg-transparent p-0 [--cell-size:1.35rem] sm:[--cell-size:1.5rem] md:[--cell-size:1.65rem]"
+									classNames={{
+										root: 'w-full',
+										months: 'relative w-full',
+										month: 'w-full gap-3',
+										month_caption: 'mb-1 h-auto px-0',
+										month_grid: 'w-full table-fixed border-collapse',
+										weekdays: 'border-b border-border/60',
+										weekday:
+											'pb-1.5 text-center text-[0.75rem] font-normal text-muted-foreground',
+										week: 'border-0',
+										day: 'h-14 p-px text-left align-top sm:h-16 md:h-[4.25rem]',
+										today: 'font-semibold',
+									}}
+									components={calendarComponents}
+								/>
+							</div>
+						</EventsByDateContext.Provider>
 					</PopoverAnchor>
 
 					<PopoverContent
@@ -351,16 +346,18 @@ export function MonthCalendar({
 
 const MAX_VISIBLE_EVENTS = 3
 
+const EventsByDateContext = createContext<
+	Map<string, CalendarEventWithCompetition[]>
+>(new Map())
+
 function CalendarDayWithEvents({
 	day,
 	modifiers,
-	eventsByDate,
 	className,
 	children,
 	...props
-}: React.ComponentProps<typeof DayButton> & {
-	eventsByDate: Map<string, CalendarEventWithCompetition[]>
-}) {
+}: React.ComponentProps<typeof DayButton>) {
+	const eventsByDate = useContext(EventsByDateContext)
 	const dayKey = toDateString(day.date)
 	const dayEvents = eventsByDate.get(dayKey) ?? []
 	const visibleEvents = dayEvents.slice(0, MAX_VISIBLE_EVENTS)
@@ -422,3 +419,5 @@ function CalendarDayWithEvents({
 		</CalendarDayButton>
 	)
 }
+
+const calendarComponents = { DayButton: CalendarDayWithEvents }
